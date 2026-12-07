@@ -1,7 +1,14 @@
-# Tauri + SvelteKit + TypeScript
+# Data Structures and Algorithms Final
 
-This template should help get you started developing with Tauri, SvelteKit and TypeScript in Vite.
+This project is built with with Tauri,Rust, SvelteKit and TypeScript in Vite.
 
-## Recommended IDE Setup
+## Prerequisites
+In order to run this project in development mode you will need:
+* Node
+* npm
+* rustc
+* all of the above added to $PATH
 
-[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer).
+## Running The Code
+`npm install && npm run tauri dev`
+
