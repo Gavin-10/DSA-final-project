@@ -123,23 +123,33 @@ impl BenchmarkAlgorithm for QueueWaitEtaProjection {
     /// - **Greedy Algorithm:** For each waiting ride in FIFO order, linearly scans all $D$ drivers
     ///   to find the driver with the minimum `free_at_sec` (tie-broken by lowest `driver_id`),
     ///   assigns the ride, and adds the ride's duration to that driver's `free_at_sec`.
+    ///
+    /// @input input: the unsorted list of ride duration in seconds
     fn run_brute_force(&self, input: &[i32]) -> Self::Output {
+        // If the input is empty, return an empty array
         if input.is_empty() {
             return Vec::new();
         }
 
+        // Get the length of the input
         let n = input.len();
-        let driver_count = (n / 2).max(1);
+        // For simulation purposes, there are 20% as many drivers as needed rides
+        let driver_count = (n / 5).max(1);
+        // Create a new array of 'Driver free at' times, filled with 0s of type uint_64 equivalent, and of capacity driver_count
         let mut driver_free_at = vec![0_i64; driver_count];
+        // Create the array of projections with capacity n
         let mut projections = Vec::with_capacity(n);
 
+        // Rust for loop syntax: iterate over the inputs, and include the current index as ride_id, the current value is raw_duration with reference type
         for (ride_id, &raw_duration) in input.iter().enumerate() {
+            // Just a type cast
             let duration_sec = normalize_ride_duration_sec(raw_duration);
 
             // Linear O(D) scan across all on-duty drivers to find the earliest available driver
             let mut best_driver_id = 0;
             let mut best_free_at = driver_free_at[0];
 
+            // calculate best driver by finding lowest free-at time by brute force
             for (driver_id, &free_at) in driver_free_at.iter().enumerate().skip(1) {
                 if free_at < best_free_at {
                     best_free_at = free_at;
@@ -147,10 +157,12 @@ impl BenchmarkAlgorithm for QueueWaitEtaProjection {
                 }
             }
 
+            // At the best match ride to the associated driver, updating their free-at time
             let start_sec = best_free_at;
             let completion_sec = start_sec + duration_sec;
             driver_free_at[best_driver_id] = completion_sec;
 
+            // Push all of this data onto the projections array
             projections.push(RideEtaProjection {
                 ride_id,
                 assigned_driver_id: best_driver_id,
@@ -159,6 +171,7 @@ impl BenchmarkAlgorithm for QueueWaitEtaProjection {
             });
         }
 
+        // Return the array of projections
         projections
     }
 
@@ -171,25 +184,39 @@ impl BenchmarkAlgorithm for QueueWaitEtaProjection {
     ///   Min-Heap (`peek_mut()`) to obtain the earliest available driver in $O(1)$ time,
     ///   advances their `free_at_sec` by the ride duration, and sifts the updated driver down
     ///   the heap in $O(\log D)$ time.
+    ///
+    /// @input input: the unsorted list of ride duration in seconds
     fn run_optimized(&self, input: &[i32]) -> Self::Output {
+        // return empty array if input is empty
         if input.is_empty() {
             return Vec::new();
         }
 
+        // Get input length
         let n = input.len();
-        let driver_count = (n / 2).max(1);
+        // Simulate 20% as many drivers as rides
+        let driver_count = (n / 5).max(1);
 
+        // Assign initial drivers to an array by:
+        // iterating from 0 to driver driver count
+        // using a map function by a lambda with input driver id (the index), and output a driver heap entry
+        // create the driver heap entry with initial values of free_at_sec = 0, and driver_id = driver_id
+        // collect needed to execute pipeline (like streams in java)
         let initial_drivers: Vec<DriverHeapEntry> = (0..driver_count)
             .map(|driver_id| DriverHeapEntry {
                 free_at_sec: 0,
                 driver_id,
             })
             .collect();
+        // Initialize the driver heap (BinaryHeap is a min heap implementation)
         let mut driver_heap = BinaryHeap::from(initial_drivers);
 
+        // Initialize projections
         let mut projections = Vec::with_capacity(n);
 
+        // Iterate over the inputs, accessing the index through ride_id, and the input through raw_duration of reference type
         for (ride_id, &raw_duration) in input.iter().enumerate() {
+            // Type cast
             let duration_sec = normalize_ride_duration_sec(raw_duration);
 
             // Pop/mutate root of the Min-Heap in O(log D) time
@@ -197,12 +224,16 @@ impl BenchmarkAlgorithm for QueueWaitEtaProjection {
                 .peek_mut()
                 .expect("driver_heap always has at least 1 driver");
 
+            // Create ride data
             let assigned_driver_id = earliest_driver.driver_id;
             let start_sec = earliest_driver.free_at_sec;
             let completion_sec = start_sec + duration_sec;
             earliest_driver.free_at_sec = completion_sec;
+
+            // Remove the earliest driver
             drop(earliest_driver); // Sifts updated root down in O(log D)
 
+            // Push ride data onto projections
             projections.push(RideEtaProjection {
                 ride_id,
                 assigned_driver_id,
@@ -211,6 +242,7 @@ impl BenchmarkAlgorithm for QueueWaitEtaProjection {
             });
         }
 
+        // Return projections
         projections
     }
 

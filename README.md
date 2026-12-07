@@ -12,3 +12,6 @@ In order to run this project in development mode you will need:
 ## Running The Code
 `npm install && npm run tauri dev`
 
+## The Algorithms
+You can find the actual algorithms under src-tauri/src/algorithm.rs
+
