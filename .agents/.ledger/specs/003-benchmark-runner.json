@@ -1,0 +1,287 @@
+{
+  "spec": "003-benchmark-runner.md",
+  "items": {
+    "RUN-01": {
+      "text": "** Expose a Tauri command `start_benchmark(config: BenchmarkConfig)` where `BenchmarkConfig` specifies:",
+      "fingerprint": "cae595b7708a",
+      "verified_at": "2026-12-02T16:06:49.253126859-06:00",
+      "verified_fingerprint": "cae595b7708a",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src-tauri/src/lib.rs",
+          "line": 3,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-06, RUN-01, RUN-02, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/lib.rs",
+          "line": 21,
+          "kind": "code",
+          "text": "/// Implements: OVR-06, RUN-01, RUN-02, RUN-04, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 4,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-05, OVR-06, RUN-01, RUN-02, RUN-03, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 19,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, OVR-04, RUN-01"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 266,
+          "kind": "code",
+          "text": "/// Implements: OVR-02, OVR-03, OVR-05, RUN-01, RUN-03, RUN-04, RUN-06"
+        }
+      ]
+    },
+    "RUN-02": {
+      "text": "** Execute the benchmark sweep on a background thread/async task so the Tauri main thread never blocks.",
+      "fingerprint": "636b5296d071",
+      "verified_at": "2026-12-02T16:06:49.253126859-06:00",
+      "verified_fingerprint": "636b5296d071",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src-tauri/src/lib.rs",
+          "line": 3,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-06, RUN-01, RUN-02, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/lib.rs",
+          "line": 21,
+          "kind": "code",
+          "text": "/// Implements: OVR-06, RUN-01, RUN-02, RUN-04, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 4,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-05, OVR-06, RUN-01, RUN-02, RUN-03, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 105,
+          "kind": "code",
+          "text": "/// Implements: RUN-02, RUN-05"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 209,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, OVR-06, RUN-02, RUN-03, RUN-04, RUN-05, RUN-06"
+        }
+      ]
+    },
+    "RUN-03": {
+      "text": "** For each input size `N`:",
+      "fingerprint": "e79fa319be91",
+      "verified_at": "2026-12-02T16:06:49.253126859-06:00",
+      "verified_fingerprint": "e79fa319be91",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 4,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-05, OVR-06, RUN-01, RUN-02, RUN-03, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 72,
+          "kind": "code",
+          "text": "/// Implements: RUN-03, RUN-04"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 134,
+          "kind": "code",
+          "text": "/// Implements: OVR-02, OVR-05, RUN-03, RUN-04"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 155,
+          "kind": "code",
+          "text": "// 1. Generate Vec\u003ci32\u003e of length N strictly outside the timed section (OVR-04, RUN-03)"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 158,
+          "kind": "code",
+          "text": "// 2. Clone identical vectors for Brute Force and Optimized before starting timers (OVR-05, RUN-03)"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 162,
+          "kind": "code",
+          "text": "// 3. Time Brute Force with Instant::now() + black_box (RUN-03)"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 167,
+          "kind": "code",
+          "text": "// 4. Time Optimized with Instant::now() + black_box (RUN-03)"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 209,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, OVR-06, RUN-02, RUN-03, RUN-04, RUN-05, RUN-06"
+        }
+      ]
+    },
+    "RUN-04": {
+      "text": "** Emit a Tauri event (`benchmark:progress`) after each size `N` completes, carrying:",
+      "fingerprint": "5b9a18c0b567",
+      "verified_at": "2026-12-02T16:06:49.253126859-06:00",
+      "verified_fingerprint": "5b9a18c0b567",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src-tauri/src/lib.rs",
+          "line": 3,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-06, RUN-01, RUN-02, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/lib.rs",
+          "line": 21,
+          "kind": "code",
+          "text": "/// Implements: OVR-06, RUN-01, RUN-02, RUN-04, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 4,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-05, OVR-06, RUN-01, RUN-02, RUN-03, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 72,
+          "kind": "code",
+          "text": "/// Implements: RUN-03, RUN-04"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 134,
+          "kind": "code",
+          "text": "/// Implements: OVR-02, OVR-05, RUN-03, RUN-04"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 209,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, OVR-06, RUN-02, RUN-03, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 266,
+          "kind": "code",
+          "text": "/// Implements: OVR-02, OVR-03, OVR-05, RUN-01, RUN-03, RUN-04, RUN-06"
+        }
+      ]
+    },
+    "RUN-05": {
+      "text": "** Expose a Tauri command `cancel_benchmark()` that sets an atomic cancellation flag checked between steps so a runaway brute-force run can be stopped cleanly.",
+      "fingerprint": "d33562cf9f9f",
+      "verified_at": "2026-12-02T16:06:49.253126859-06:00",
+      "verified_fingerprint": "d33562cf9f9f",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src-tauri/src/lib.rs",
+          "line": 3,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-06, RUN-01, RUN-02, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/lib.rs",
+          "line": 59,
+          "kind": "code",
+          "text": "/// Implements: RUN-05"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 4,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-05, OVR-06, RUN-01, RUN-02, RUN-03, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 105,
+          "kind": "code",
+          "text": "/// Implements: RUN-02, RUN-05"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 209,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, OVR-06, RUN-02, RUN-03, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 310,
+          "kind": "code",
+          "text": "/// Implements: RUN-05, RUN-06"
+        }
+      ]
+    },
+    "RUN-06": {
+      "text": "** Emit `benchmark:complete` when all sizes finish (or `benchmark:cancelled` / `benchmark:error` if aborted or invalid parameters are given).",
+      "fingerprint": "75e32d22da4b",
+      "verified_at": "2026-12-02T16:06:49.253126859-06:00",
+      "verified_fingerprint": "75e32d22da4b",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src-tauri/src/lib.rs",
+          "line": 3,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-06, RUN-01, RUN-02, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/lib.rs",
+          "line": 21,
+          "kind": "code",
+          "text": "/// Implements: OVR-06, RUN-01, RUN-02, RUN-04, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 4,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-05, OVR-06, RUN-01, RUN-02, RUN-03, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 90,
+          "kind": "code",
+          "text": "/// Implements: RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 209,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, OVR-06, RUN-02, RUN-03, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 266,
+          "kind": "code",
+          "text": "/// Implements: OVR-02, OVR-03, OVR-05, RUN-01, RUN-03, RUN-04, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 310,
+          "kind": "code",
+          "text": "/// Implements: RUN-05, RUN-06"
+        }
+      ]
+    }
+  }
+}

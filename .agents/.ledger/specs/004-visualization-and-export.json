@@ -1,0 +1,95 @@
+{
+  "spec": "004-visualization-and-export.md",
+  "items": {
+    "VIS-01": {
+      "text": "(Control Panel):** Display configuration inputs pre-filled with the project defaults (`start_n = 10`, `end_n = 5010`, `step_n = 100`, configurable normal distribution `mean` and `std_dev`, optional `seed`) along with **Run Benchmark** and **Cancel** buttons.",
+      "fingerprint": "fbea95079fe7",
+      "verified_at": "2026-12-02T16:06:49.237864251-06:00",
+      "verified_fingerprint": "fbea95079fe7",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src/routes/+page.svelte",
+          "line": 2,
+          "kind": "code",
+          "text": "// Implements: OVR-01, VIS-01, VIS-02, VIS-03, VIS-04, VIS-05, VIS-06"
+        }
+      ]
+    },
+    "VIS-02": {
+      "text": "(Live Progress):** Display a progress bar and status banner showing current `N`, completed steps out of `51` (e.g., `Step 24 / 51 (N = 2310)`), elapsed run time, and an overall correctness badge (`All 51/51 outputs match` or mismatch alert).",
+      "fingerprint": "26c4266230eb",
+      "verified_at": "2026-12-02T16:06:49.237864251-06:00",
+      "verified_fingerprint": "26c4266230eb",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src/routes/+page.svelte",
+          "line": 2,
+          "kind": "code",
+          "text": "// Implements: OVR-01, VIS-01, VIS-02, VIS-03, VIS-04, VIS-05, VIS-06"
+        }
+      ]
+    },
+    "VIS-03": {
+      "text": "(Interactive Line Chart):** Plot Input Size `N` (`10` to `5010`) on the X-axis and Execution Time (auto-scaled or selectable $\\mu\\text{s}$ / $\\text{ms}$) on the Y-axis with distinct series for:",
+      "fingerprint": "8753cd87d457",
+      "verified_at": "2026-12-02T16:06:49.237864251-06:00",
+      "verified_fingerprint": "8753cd87d457",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src/routes/+page.svelte",
+          "line": 2,
+          "kind": "code",
+          "text": "// Implements: OVR-01, VIS-01, VIS-02, VIS-03, VIS-04, VIS-05, VIS-06"
+        }
+      ]
+    },
+    "VIS-04": {
+      "text": "(Complexity Overlays \u0026 Scale Toggle):** Provide UI controls on the chart to:",
+      "fingerprint": "c8d329a5704a",
+      "verified_at": "2026-12-02T16:06:49.237864251-06:00",
+      "verified_fingerprint": "c8d329a5704a",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src/routes/+page.svelte",
+          "line": 2,
+          "kind": "code",
+          "text": "// Implements: OVR-01, VIS-01, VIS-02, VIS-03, VIS-04, VIS-05, VIS-06"
+        }
+      ]
+    },
+    "VIS-05": {
+      "text": "(Correctness Verification \u0026 Data Table):** Render a scrollable table of all measured data points showing:",
+      "fingerprint": "88c437b8d37b",
+      "verified_at": "2026-12-02T16:06:49.237864251-06:00",
+      "verified_fingerprint": "88c437b8d37b",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src/routes/+page.svelte",
+          "line": 2,
+          "kind": "code",
+          "text": "// Implements: OVR-01, VIS-01, VIS-02, VIS-03, VIS-04, VIS-05, VIS-06"
+        }
+      ]
+    },
+    "VIS-06": {
+      "text": "(CSV \u0026 JSON Export):** Provide **Export CSV** and **Export JSON** buttons that download or save the complete run dataset (including run metadata: algorithm name, $\\mu$, $\\sigma$, seed, timestamp, and all per-`N` measurements) for inclusion in the final project paper or slides.",
+      "fingerprint": "d6334055d05c",
+      "verified_at": "2026-12-02T16:06:49.237864251-06:00",
+      "verified_fingerprint": "d6334055d05c",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src/routes/+page.svelte",
+          "line": 2,
+          "kind": "code",
+          "text": "// Implements: OVR-01, VIS-01, VIS-02, VIS-03, VIS-04, VIS-05, VIS-06"
+        }
+      ]
+    }
+  }
+}

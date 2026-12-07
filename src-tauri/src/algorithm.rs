@@ -1,0 +1,294 @@
+//! Pluggable Brute Force vs. Optimized DSA algorithm trait and implementation:
+//! **Task 3 — Greedy Waiting-Ride Driver Assignment (Earliest Available Driver)**.
+//!
+//! Given $N$ queued rides (whose durations in seconds come from the normally distributed
+//! `Vec<i32>`) and $D = \max(1, \lfloor N / 2 \rfloor)$ on-duty drivers, the algorithm makes
+//! the greedy choice at every step: assign the next waiting ride in FIFO order to whichever
+//! driver becomes free the soonest (`min free_at`, breaking ties by lowest `driver_id`).
+//!
+//! - **Brute Force ($O(N \cdot D) = O(n^2)$):** Stores driver availability in a flat `Vec<i64>`
+//!   and linearly scans all $D$ drivers for every waiting ride.
+//! - **Optimized ($O(N \log D) = O(n \log n)$):** Stores drivers in a single **Min-Heap Priority
+//!   Queue** (`BinaryHeap<DriverHeapEntry>`) ordered by `(free_at_sec, driver_id)` so extracting
+//!   the earliest available driver and updating their completion time takes $O(\log D)$.
+//!
+//! Implements: OVR-01, OVR-02, OVR-05, ALG-01, ALG-02, ALG-06
+
+use serde::{Deserialize, Serialize};
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
+use std::fmt::Debug;
+
+/// Reusable trait pairing a Brute Force implementation and an Optimized implementation
+/// over `&[i32]` slices with verifiable output equivalence (`Output: PartialEq`).
+///
+/// Implements: ALG-01
+pub trait BenchmarkAlgorithm: Send + Sync {
+    type Output: PartialEq + Debug + Serialize;
+
+    /// Human-readable name of the DSA problem.
+    fn name(&self) -> &'static str;
+
+    /// Concise summary of the problem and both approaches.
+    fn description(&self) -> &'static str;
+
+    /// Asymptotic time complexity label for the Brute Force implementation.
+    fn brute_force_complexity(&self) -> &'static str;
+
+    /// Asymptotic time complexity label for the Optimized implementation.
+    fn optimized_complexity(&self) -> &'static str;
+
+    /// Executes the Brute Force implementation on `input`.
+    fn run_brute_force(&self, input: &[i32]) -> Self::Output;
+
+    /// Executes the Optimized implementation on `input`.
+    fn run_optimized(&self, input: &[i32]) -> Self::Output;
+
+    /// Formats a short preview of `output` for telemetry payloads.
+    fn format_output_preview(&self, output: &Self::Output) -> String;
+}
+
+/// Projected dispatch assignment for a single waiting ride in the FIFO queue.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RideEtaProjection {
+    pub ride_id: usize,
+    pub assigned_driver_id: usize,
+    pub pickup_eta_ms: i64,
+    pub completion_eta_ms: i64,
+}
+
+/// Min-heap node representing an on-duty driver's earliest free timestamp and ID.
+///
+/// Rust's `std::collections::BinaryHeap` is a max-heap by default, so `Ord` is reversed
+/// to order by smallest `free_at_sec` first, breaking ties by smallest `driver_id`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct DriverHeapEntry {
+    free_at_sec: i64,
+    driver_id: usize,
+}
+
+impl Ord for DriverHeapEntry {
+    #[inline]
+    fn cmp(&self, other: &Self) -> Ordering {
+        other
+            .free_at_sec
+            .cmp(&self.free_at_sec)
+            .then_with(|| other.driver_id.cmp(&self.driver_id))
+    }
+}
+
+impl PartialOrd for DriverHeapEntry {
+    #[inline]
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+/// Normalizes a raw `i32` sample from $\mathcal{N}(\mu, \sigma^2)$ into a positive ride
+/// duration in seconds (`>= 1`).
+#[inline]
+fn normalize_ride_duration_sec(raw: i32) -> i64 {
+    i64::from(raw).abs().max(1)
+}
+
+/// Task 3: Greedy Waiting-Ride Driver Assignment comparing $O(n^2)$ linear scan
+/// against $O(n \log n)$ Min-Heap Priority Queue selection.
+///
+/// Implements: ALG-01, ALG-02
+pub struct QueueWaitEtaProjection;
+
+impl BenchmarkAlgorithm for QueueWaitEtaProjection {
+    type Output = Vec<RideEtaProjection>;
+
+    fn name(&self) -> &'static str {
+        "Task 3: Greedy Waiting-Ride Driver Assignment (Linear Scan vs. Min-Heap)"
+    }
+
+    fn description(&self) -> &'static str {
+        "Greedily assigns each queued ride to the earliest available on-duty driver (min free_at), \
+         comparing an O(n²) linear scan over a driver Vec against an O(n log n) Min-Heap Priority Queue (BinaryHeap)."
+    }
+
+    fn brute_force_complexity(&self) -> &'static str {
+        "O(W · D) ≈ O(n²)"
+    }
+
+    fn optimized_complexity(&self) -> &'static str {
+        "O(W log D) ≈ O(n log n)"
+    }
+
+    /// Brute Force implementation ($O(W \cdot D) \approx O(n^2)$):
+    ///
+    /// - **Data Structure:** `driver_free_at: Vec<i64>` of length $D = \max(1, \lfloor N / 2 \rfloor)$.
+    /// - **Greedy Algorithm:** For each waiting ride in FIFO order, linearly scans all $D$ drivers
+    ///   to find the driver with the minimum `free_at_sec` (tie-broken by lowest `driver_id`),
+    ///   assigns the ride, and adds the ride's duration to that driver's `free_at_sec`.
+    fn run_brute_force(&self, input: &[i32]) -> Self::Output {
+        if input.is_empty() {
+            return Vec::new();
+        }
+
+        let n = input.len();
+        let driver_count = (n / 2).max(1);
+        let mut driver_free_at = vec![0_i64; driver_count];
+        let mut projections = Vec::with_capacity(n);
+
+        for (ride_id, &raw_duration) in input.iter().enumerate() {
+            let duration_sec = normalize_ride_duration_sec(raw_duration);
+
+            // Linear O(D) scan across all on-duty drivers to find the earliest available driver
+            let mut best_driver_id = 0;
+            let mut best_free_at = driver_free_at[0];
+
+            for (driver_id, &free_at) in driver_free_at.iter().enumerate().skip(1) {
+                if free_at < best_free_at {
+                    best_free_at = free_at;
+                    best_driver_id = driver_id;
+                }
+            }
+
+            let start_sec = best_free_at;
+            let completion_sec = start_sec + duration_sec;
+            driver_free_at[best_driver_id] = completion_sec;
+
+            projections.push(RideEtaProjection {
+                ride_id,
+                assigned_driver_id: best_driver_id,
+                pickup_eta_ms: start_sec * 1_000,
+                completion_eta_ms: completion_sec * 1_000,
+            });
+        }
+
+        projections
+    }
+
+    /// Optimized implementation ($O(W \log D) \approx O(n \log n)$):
+    ///
+    /// - **Data Structure:** A single **Min-Heap Priority Queue** (`BinaryHeap<DriverHeapEntry>`)
+    ///   containing all $D = \max(1, \lfloor N / 2 \rfloor)$ on-duty drivers ordered by
+    ///   `(free_at_sec, driver_id)`.
+    /// - **Greedy Algorithm:** For each waiting ride in FIFO order, inspects the root of the
+    ///   Min-Heap (`peek_mut()`) to obtain the earliest available driver in $O(1)$ time,
+    ///   advances their `free_at_sec` by the ride duration, and sifts the updated driver down
+    ///   the heap in $O(\log D)$ time.
+    fn run_optimized(&self, input: &[i32]) -> Self::Output {
+        if input.is_empty() {
+            return Vec::new();
+        }
+
+        let n = input.len();
+        let driver_count = (n / 2).max(1);
+
+        let initial_drivers: Vec<DriverHeapEntry> = (0..driver_count)
+            .map(|driver_id| DriverHeapEntry {
+                free_at_sec: 0,
+                driver_id,
+            })
+            .collect();
+        let mut driver_heap = BinaryHeap::from(initial_drivers);
+
+        let mut projections = Vec::with_capacity(n);
+
+        for (ride_id, &raw_duration) in input.iter().enumerate() {
+            let duration_sec = normalize_ride_duration_sec(raw_duration);
+
+            // Pop/mutate root of the Min-Heap in O(log D) time
+            let mut earliest_driver = driver_heap
+                .peek_mut()
+                .expect("driver_heap always has at least 1 driver");
+
+            let assigned_driver_id = earliest_driver.driver_id;
+            let start_sec = earliest_driver.free_at_sec;
+            let completion_sec = start_sec + duration_sec;
+            earliest_driver.free_at_sec = completion_sec;
+            drop(earliest_driver); // Sifts updated root down in O(log D)
+
+            projections.push(RideEtaProjection {
+                ride_id,
+                assigned_driver_id,
+                pickup_eta_ms: start_sec * 1_000,
+                completion_eta_ms: completion_sec * 1_000,
+            });
+        }
+
+        projections
+    }
+
+    fn format_output_preview(&self, output: &Self::Output) -> String {
+        match (output.first(), output.last()) {
+            (Some(first), Some(last)) => format!(
+                "rides={} | first: #{}->D{} ({:.1}s) | last: #{}->D{} ({:.1}s)",
+                output.len(),
+                first.ride_id,
+                first.assigned_driver_id,
+                (first.completion_eta_ms as f64) / 1_000.0,
+                last.ride_id,
+                last.assigned_driver_id,
+                (last.completion_eta_ms as f64) / 1_000.0
+            ),
+            _ => "rides=0 (empty queue)".to_string(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::generator::{
+        DEFAULT_END_N, DEFAULT_MEAN, DEFAULT_START_N, DEFAULT_STD_DEV, DEFAULT_STEP_N,
+        generate_normal_vec, generate_size_sequence,
+    };
+
+    /// Verifies exact output equivalence across representative sizes from N = 10 to 5010.
+    /// Implements: OVR-02, OVR-05, ALG-01, ALG-02, ALG-06
+    #[test]
+    fn test_queue_wait_eta_equivalence_across_spanning_sizes() {
+        let alg = QueueWaitEtaProjection;
+        for &n in &[10usize, 110, 510, 1010, 2510, 5010] {
+            let input = generate_normal_vec(n, DEFAULT_MEAN, DEFAULT_STD_DEV, Some(42));
+            let brute = alg.run_brute_force(&input);
+            let opt = alg.run_optimized(&input);
+            assert_eq!(brute.len(), n);
+            assert_eq!(
+                brute, opt,
+                "Brute Force and Optimized outputs diverged at N = {n}"
+            );
+        }
+    }
+
+    /// Verifies all 51 steps from N = 10 to 5010 (step 100) produce identical outputs.
+    /// Implements: OVR-03, OVR-05, ALG-05, ALG-06
+    #[test]
+    fn test_full_51_step_equivalence_10_to_5010() {
+        let alg = QueueWaitEtaProjection;
+        let sizes = generate_size_sequence(DEFAULT_START_N, DEFAULT_END_N, DEFAULT_STEP_N);
+        assert_eq!(sizes.len(), 51);
+
+        for &n in &sizes {
+            let input = generate_normal_vec(n, DEFAULT_MEAN, DEFAULT_STD_DEV, Some(99));
+            let brute = alg.run_brute_force(&input);
+            let opt = alg.run_optimized(&input);
+            assert_eq!(brute, opt, "Mismatch at N = {n}");
+        }
+    }
+
+    /// Verifies edge cases including empty slices, single elements, equal durations, and extreme i32 values.
+    /// Implements: ALG-02, ALG-06
+    #[test]
+    fn test_queue_wait_eta_edge_cases() {
+        let alg = QueueWaitEtaProjection;
+
+        for case in [
+            vec![],
+            vec![300],
+            vec![120, 240, 360, 480],
+            vec![0; 32],
+            vec![-500; 25],
+            vec![i32::MIN, -1, 0, 1, i32::MAX, i32::MIN + 1, i32::MAX - 1],
+        ] {
+            let brute = alg.run_brute_force(&case);
+            let opt = alg.run_optimized(&case);
+            assert_eq!(brute, opt);
+        }
+    }
+}

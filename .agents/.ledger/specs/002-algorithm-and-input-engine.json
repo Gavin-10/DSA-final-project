@@ -1,0 +1,245 @@
+{
+  "spec": "002-algorithm-and-input-engine.md",
+  "items": {
+    "ALG-01": {
+      "text": "** Define a Rust abstraction (trait or struct pair) representing a benchmarkable problem with:",
+      "fingerprint": "a9e47027eb7b",
+      "verified_at": "2026-12-02T16:06:49.236287397-06:00",
+      "verified_fingerprint": "a9e47027eb7b",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 4,
+          "kind": "code",
+          "text": "//! Implements: OVR-05, ALG-01, ALG-02, ALG-06"
+        },
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 14,
+          "kind": "code",
+          "text": "/// Implements: ALG-01"
+        },
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 103,
+          "kind": "code",
+          "text": "/// Implements: ALG-01, ALG-02"
+        },
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 360,
+          "kind": "code",
+          "text": "/// Implements: ALG-01, ALG-02"
+        },
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 675,
+          "kind": "code",
+          "text": "/// Implements: OVR-05, ALG-01, ALG-02, ALG-06"
+        }
+      ]
+    },
+    "ALG-02": {
+      "text": "** Provide a placeholder/reference algorithm implementation (such as Maximum Subarray Sum $O(n^2)$ vs. Kadane's $O(n)$, or Two-Sum / Closest Pair on 1D array) that satisfies the trait and can be swapped or supplemented once the final problem is chosen.",
+      "fingerprint": "9659ec528cc5",
+      "verified_at": "2026-12-02T16:06:49.236287397-06:00",
+      "verified_fingerprint": "9659ec528cc5",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 4,
+          "kind": "code",
+          "text": "//! Implements: OVR-05, ALG-01, ALG-02, ALG-06"
+        },
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 103,
+          "kind": "code",
+          "text": "/// Implements: ALG-01, ALG-02"
+        },
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 360,
+          "kind": "code",
+          "text": "/// Implements: ALG-01, ALG-02"
+        },
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 675,
+          "kind": "code",
+          "text": "/// Implements: OVR-05, ALG-01, ALG-02, ALG-06"
+        }
+      ]
+    },
+    "ALG-03": {
+      "text": "** Implement a normal-distribution generator in Rust (e.g., using `rand` and `rand_distr::Normal`) that produces a `Vec\u003ci32\u003e` of length `N` given:",
+      "fingerprint": "a63bb00fca9e",
+      "verified_at": "2026-12-02T16:06:49.236287397-06:00",
+      "verified_fingerprint": "a63bb00fca9e",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 3,
+          "kind": "code",
+          "text": "//! Implements: OVR-03, OVR-04, ALG-03, ALG-04, ALG-05"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 48,
+          "kind": "code",
+          "text": "/// Implements: ALG-03"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 100,
+          "kind": "code",
+          "text": "/// Implements: OVR-04, ALG-03, ALG-04"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 163,
+          "kind": "code",
+          "text": "/// Implements: OVR-04, ALG-03, ALG-06"
+        }
+      ]
+    },
+    "ALG-04": {
+      "text": "** Each sampled `f64` value from $\\mathcal{N}(\\mu, \\sigma^2)$ is rounded to the nearest integer and saturatingly cast to `i32`.",
+      "fingerprint": "17c4e99f2e82",
+      "verified_at": "2026-12-02T16:06:49.236287397-06:00",
+      "verified_fingerprint": "17c4e99f2e82",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 3,
+          "kind": "code",
+          "text": "//! Implements: OVR-03, OVR-04, ALG-03, ALG-04, ALG-05"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 79,
+          "kind": "code",
+          "text": "/// Implements: ALG-04"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 100,
+          "kind": "code",
+          "text": "/// Implements: OVR-04, ALG-03, ALG-04"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 174,
+          "kind": "code",
+          "text": "/// Implements: ALG-04"
+        }
+      ]
+    },
+    "ALG-05": {
+      "text": "** Support generating the sequence of input sizes defined by `start_n = 10`, `end_n = 5010`, and `step_n = 100` (51 sizes total), while allowing those bounds and distribution parameters ($\\mu, \\sigma$, seed) to be passed from the frontend or defaulted.",
+      "fingerprint": "4d458100aae6",
+      "verified_at": "2026-12-02T16:06:49.236287397-06:00",
+      "verified_fingerprint": "4d458100aae6",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 719,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, OVR-05, ALG-05, ALG-06"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 3,
+          "kind": "code",
+          "text": "//! Implements: OVR-03, OVR-04, ALG-03, ALG-04, ALG-05"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 8,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, ALG-05"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 12,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, ALG-05"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 16,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, ALG-05"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 27,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, ALG-05"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 148,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, ALG-05, ALG-06"
+        }
+      ]
+    },
+    "ALG-06": {
+      "text": "** Include unit tests in Rust verifying:",
+      "fingerprint": "8cf2774b9890",
+      "verified_at": "2026-12-02T16:06:49.236287397-06:00",
+      "verified_fingerprint": "8cf2774b9890",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": ".agents/agents/dsa-test-writer.md",
+          "line": 19,
+          "kind": "doc",
+          "text": "- `.agents/specs/002-algorithm-and-input-engine.md` (specifically `ALG-06`)"
+        },
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 4,
+          "kind": "code",
+          "text": "//! Implements: OVR-05, ALG-01, ALG-02, ALG-06"
+        },
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 675,
+          "kind": "code",
+          "text": "/// Implements: OVR-05, ALG-01, ALG-02, ALG-06"
+        },
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 697,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, OVR-04, OVR-05, ALG-06"
+        },
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 719,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, OVR-05, ALG-05, ALG-06"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 148,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, ALG-05, ALG-06"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 163,
+          "kind": "code",
+          "text": "/// Implements: OVR-04, ALG-03, ALG-06"
+        }
+      ]
+    }
+  }
+}

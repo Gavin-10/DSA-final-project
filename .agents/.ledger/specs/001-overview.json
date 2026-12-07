@@ -1,0 +1,257 @@
+{
+  "spec": "001-overview.md",
+  "items": {
+    "OVR-01": {
+      "text": "** The application runs as a local desktop app using Tauri 2 (`src-tauri`, Rust 2024 edition) and SvelteKit 2 + Svelte 5 + Tailwind CSS v4 (`src`).",
+      "fingerprint": "5963ca36b3bd",
+      "verified_at": "2026-12-02T16:06:49.236619959-06:00",
+      "verified_fingerprint": "5963ca36b3bd",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src/routes/+page.svelte",
+          "line": 2,
+          "kind": "code",
+          "text": "// Implements: OVR-01, VIS-01, VIS-02, VIS-03, VIS-04, VIS-05, VIS-06"
+        },
+        {
+          "path": "src-tauri/src/lib.rs",
+          "line": 3,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-06, RUN-01, RUN-02, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 4,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-05, OVR-06, RUN-01, RUN-02, RUN-03, RUN-04, RUN-05, RUN-06"
+        }
+      ]
+    },
+    "OVR-02": {
+      "text": "** All algorithm execution, random input generation, and high-resolution timing happen in the Rust backend so frontend rendering overhead never skews timing measurements.",
+      "fingerprint": "27a727fb1bb1",
+      "verified_at": "2026-12-02T16:06:49.236619959-06:00",
+      "verified_fingerprint": "27a727fb1bb1",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src-tauri/src/lib.rs",
+          "line": 3,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-06, RUN-01, RUN-02, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 4,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-05, OVR-06, RUN-01, RUN-02, RUN-03, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 134,
+          "kind": "code",
+          "text": "/// Implements: OVR-02, OVR-05, RUN-03, RUN-04"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 266,
+          "kind": "code",
+          "text": "/// Implements: OVR-02, OVR-03, OVR-05, RUN-01, RUN-03, RUN-04, RUN-06"
+        }
+      ]
+    },
+    "OVR-03": {
+      "text": "** Benchmark runs default to input sizes starting at `N = 10`, ending at `N = 5010`, with a step increment of `100` (51 distinct sizes: `10, 110, 210, ..., 5010`).",
+      "fingerprint": "ae81ded2deb5",
+      "verified_at": "2026-12-02T16:06:49.236619959-06:00",
+      "verified_fingerprint": "ae81ded2deb5",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 697,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, OVR-04, OVR-05, ALG-06"
+        },
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 719,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, OVR-05, ALG-05, ALG-06"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 3,
+          "kind": "code",
+          "text": "//! Implements: OVR-03, OVR-04, ALG-03, ALG-04, ALG-05"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 8,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, ALG-05"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 12,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, ALG-05"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 16,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, ALG-05"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 27,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, ALG-05"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 148,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, ALG-05, ALG-06"
+        }
+      ]
+    },
+    "OVR-04": {
+      "text": "** Each generated input for size `N` is a `Vec\u003ci32\u003e` of length `N` sampled from a normal distribution with configurable mean ($\\mu$) and standard deviation ($\\sigma$).",
+      "fingerprint": "52b4af60a873",
+      "verified_at": "2026-12-02T16:06:49.236619959-06:00",
+      "verified_fingerprint": "52b4af60a873",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 697,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, OVR-04, OVR-05, ALG-06"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 3,
+          "kind": "code",
+          "text": "//! Implements: OVR-03, OVR-04, ALG-03, ALG-04, ALG-05"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 100,
+          "kind": "code",
+          "text": "/// Implements: OVR-04, ALG-03, ALG-04"
+        },
+        {
+          "path": "src-tauri/src/generator.rs",
+          "line": 163,
+          "kind": "code",
+          "text": "/// Implements: OVR-04, ALG-03, ALG-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 19,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, OVR-04, RUN-01"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 155,
+          "kind": "code",
+          "text": "// 1. Generate Vec\u003ci32\u003e of length N strictly outside the timed section (OVR-04, RUN-03)"
+        }
+      ]
+    },
+    "OVR-05": {
+      "text": "** Both the brute-force and optimized implementations receive an identical clone of the generated `Vec\u003ci32\u003e` for a given size `N` so comparisons and correctness checks are exact.",
+      "fingerprint": "5f260d91b2d8",
+      "verified_at": "2026-12-02T16:06:49.236619959-06:00",
+      "verified_fingerprint": "5f260d91b2d8",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 4,
+          "kind": "code",
+          "text": "//! Implements: OVR-05, ALG-01, ALG-02, ALG-06"
+        },
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 675,
+          "kind": "code",
+          "text": "/// Implements: OVR-05, ALG-01, ALG-02, ALG-06"
+        },
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 697,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, OVR-04, OVR-05, ALG-06"
+        },
+        {
+          "path": "src-tauri/src/algorithm.rs",
+          "line": 719,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, OVR-05, ALG-05, ALG-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 4,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-05, OVR-06, RUN-01, RUN-02, RUN-03, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 134,
+          "kind": "code",
+          "text": "/// Implements: OVR-02, OVR-05, RUN-03, RUN-04"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 158,
+          "kind": "code",
+          "text": "// 2. Clone identical vectors for Brute Force and Optimized before starting timers (OVR-05, RUN-03)"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 266,
+          "kind": "code",
+          "text": "/// Implements: OVR-02, OVR-03, OVR-05, RUN-01, RUN-03, RUN-04, RUN-06"
+        }
+      ]
+    },
+    "OVR-06": {
+      "text": "** Long-running benchmark sweeps execute off the main UI thread and stream per-size results to the frontend so the window remains responsive.",
+      "fingerprint": "be40427149ec",
+      "verified_at": "2026-12-02T16:06:49.236619959-06:00",
+      "verified_fingerprint": "be40427149ec",
+      "state": "traced",
+      "evidence": [
+        {
+          "path": "src-tauri/src/lib.rs",
+          "line": 3,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-06, RUN-01, RUN-02, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/lib.rs",
+          "line": 21,
+          "kind": "code",
+          "text": "/// Implements: OVR-06, RUN-01, RUN-02, RUN-04, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 4,
+          "kind": "code",
+          "text": "//! Implements: OVR-01, OVR-02, OVR-05, OVR-06, RUN-01, RUN-02, RUN-03, RUN-04, RUN-05, RUN-06"
+        },
+        {
+          "path": "src-tauri/src/runner.rs",
+          "line": 209,
+          "kind": "code",
+          "text": "/// Implements: OVR-03, OVR-06, RUN-02, RUN-03, RUN-04, RUN-05, RUN-06"
+        }
+      ]
+    }
+  }
+}
