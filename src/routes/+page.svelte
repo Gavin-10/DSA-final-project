@@ -43,6 +43,9 @@
   let allOutputsMatch = $derived(mismatchCount === 0);
 
   let latestPoint = $derived(points.length > 0 ? points[points.length - 1] : null);
+  let isVisualized = $derived(
+    status !== "running" && (points.length > 0 || status === "complete" || status === "cancelled")
+  );
   let peakSpeedup = $derived.by(() => {
     if (points.length === 0) return null;
     let best = 0;
@@ -146,6 +149,13 @@
       errorMessage =
         err instanceof Error ? err.message : "Unable to cancel benchmark run.";
     }
+  }
+
+  function resetVisualization() {
+    points = [];
+    errorMessage = null;
+    elapsedMs = 0;
+    status = "idle";
   }
 </script>
 
@@ -275,11 +285,13 @@
           <div class="flex flex-wrap items-center justify-center gap-4">
             <button
               type="button"
-              onclick={beginVisualization}
+              onclick={isVisualized ? resetVisualization : beginVisualization}
               disabled={status === "running"}
-              class="group relative inline-flex cursor-pointer items-center justify-center gap-3 rounded-2xl bg-[#388af3] px-10 py-4 text-lg font-bold text-white shadow-lg shadow-[#388af3]/25 transition duration-200 hover:scale-[1.01] hover:bg-[#4796f6] hover:shadow-xl hover:shadow-[#388af3]/35 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+              class="group relative inline-flex cursor-pointer items-center justify-center gap-3 rounded-2xl border-2 border-[#388af3] px-10 py-4 text-lg font-bold transition duration-200 hover:scale-[1.01] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 {isVisualized
+                ? 'bg-transparent text-[#388af3] hover:bg-[#388af3]/10'
+                : 'bg-[#388af3] text-white shadow-lg shadow-[#388af3]/25 hover:border-[#4796f6] hover:bg-[#4796f6] hover:shadow-xl hover:shadow-[#388af3]/35'}"
             >
-              <span>Begin Visualization</span>
+              <span>{isVisualized ? "Reset" : "Begin Visualization"}</span>
             </button>
 
             {#if status === "running"}

@@ -12,7 +12,11 @@ use serde::{Deserialize, Serialize};
 use std::hint::black_box;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Instant;
+use std::thread;
+use std::time::{Duration, Instant};
+
+/// Small delay between benchmark steps so live chart updates animate smoothly in the frontend.
+const STEP_PACING_DELAY: Duration = Duration::from_millis(25);
 
 /// Configuration payload received from the SvelteKit frontend when invoking `start_benchmark`.
 ///
@@ -240,6 +244,10 @@ where
 
         on_progress(&payload);
         results.push(payload);
+
+        if step_index < total_steps && !cancel_state.is_cancelled() {
+            thread::sleep(STEP_PACING_DELAY);
+        }
     }
 
     let total_elapsed_ms = sweep_start.elapsed().as_secs_f64() * 1_000.0;

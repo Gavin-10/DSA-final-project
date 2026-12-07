@@ -4,6 +4,7 @@
 
 pub mod algorithm;
 pub mod generator;
+pub mod min_heap;
 pub mod runner;
 
 use crate::runner::{

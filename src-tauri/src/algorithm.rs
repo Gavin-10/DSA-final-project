@@ -8,15 +8,15 @@
 //!
 //! - **Brute Force ($O(N \cdot D) = O(n^2)$):** Stores driver availability in a flat `Vec<i64>`
 //!   and linearly scans all $D$ drivers for every waiting ride.
-//! - **Optimized ($O(N \log D) = O(n \log n)$):** Stores drivers in a single **Min-Heap Priority
-//!   Queue** (`BinaryHeap<DriverHeapEntry>`) ordered by `(free_at_sec, driver_id)` so extracting
+//! - **Optimized ($O(N \log D) = O(n \log n)$):** Stores drivers in a custom **Min-Heap Priority
+//!   Queue** (`MinHeap<DriverHeapEntry>`) ordered by `(free_at_sec, driver_id)` so extracting
 //!   the earliest available driver and updating their completion time takes $O(\log D)$.
 //!
 //! Implements: OVR-01, OVR-02, OVR-05, ALG-01, ALG-02, ALG-06
 
+use crate::min_heap::MinHeap;
 use serde::{Deserialize, Serialize};
 use std::cmp::Ordering;
-use std::collections::BinaryHeap;
 use std::fmt::Debug;
 
 /// Reusable trait pairing a Brute Force implementation and an Optimized implementation
@@ -59,8 +59,8 @@ pub struct RideEtaProjection {
 
 /// Min-heap node representing an on-duty driver's earliest free timestamp and ID.
 ///
-/// Rust's `std::collections::BinaryHeap` is a max-heap by default, so `Ord` is reversed
-/// to order by smallest `free_at_sec` first, breaking ties by smallest `driver_id`.
+/// Because [`MinHeap`] natively keeps the smallest element at the root (`data[0]`), `Ord` uses
+/// natural ascending order: smallest `free_at_sec` first, breaking ties by smallest `driver_id`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct DriverHeapEntry {
     free_at_sec: i64,
@@ -70,10 +70,9 @@ struct DriverHeapEntry {
 impl Ord for DriverHeapEntry {
     #[inline]
     fn cmp(&self, other: &Self) -> Ordering {
-        other
-            .free_at_sec
-            .cmp(&self.free_at_sec)
-            .then_with(|| other.driver_id.cmp(&self.driver_id))
+        self.free_at_sec
+            .cmp(&other.free_at_sec)
+            .then_with(|| self.driver_id.cmp(&other.driver_id))
     }
 }
 
@@ -106,7 +105,7 @@ impl BenchmarkAlgorithm for QueueWaitEtaProjection {
 
     fn description(&self) -> &'static str {
         "Greedily assigns each queued ride to the earliest available on-duty driver (min free_at), \
-         comparing an O(n²) linear scan over a driver Vec against an O(n log n) Min-Heap Priority Queue (BinaryHeap)."
+         comparing an O(n²) linear scan over a driver Vec against an O(n log n) custom Min-Heap Priority Queue (MinHeap)."
     }
 
     fn brute_force_complexity(&self) -> &'static str {
@@ -177,13 +176,13 @@ impl BenchmarkAlgorithm for QueueWaitEtaProjection {
 
     /// Optimized implementation ($O(W \log D) \approx O(n \log n)$):
     ///
-    /// - **Data Structure:** A single **Min-Heap Priority Queue** (`BinaryHeap<DriverHeapEntry>`)
-    ///   containing all $D = \max(1, \lfloor N / 2 \rfloor)$ on-duty drivers ordered by
+    /// - **Data Structure:** A custom **Min-Heap Priority Queue** (`MinHeap<DriverHeapEntry>`)
+    ///   containing all $D = \max(1, \lfloor N / 5 \rfloor)$ on-duty drivers ordered by
     ///   `(free_at_sec, driver_id)`.
-    /// - **Greedy Algorithm:** For each waiting ride in FIFO order, inspects the root of the
-    ///   Min-Heap (`peek_mut()`) to obtain the earliest available driver in $O(1)$ time,
-    ///   advances their `free_at_sec` by the ride duration, and sifts the updated driver down
-    ///   the heap in $O(\log D)$ time.
+    /// - **Greedy Algorithm:** For each waiting ride in FIFO order, pops the root of the
+    ///   Min-Heap (`pop()`) to extract the earliest available driver in $O(\log D)$ time,
+    ///   advances their `free_at_sec` by the ride duration, and pushes the updated driver
+    ///   back onto the heap (`push()`) in $O(\log D)$ time.
     ///
     /// @input input: the unsorted list of ride duration in seconds
     fn run_optimized(&self, input: &[i32]) -> Self::Output {
@@ -208,8 +207,8 @@ impl BenchmarkAlgorithm for QueueWaitEtaProjection {
                 driver_id,
             })
             .collect();
-        // Initialize the driver heap (BinaryHeap is a min heap implementation)
-        let mut driver_heap = BinaryHeap::from(initial_drivers);
+        // Initialize the custom min-heap in O(D) time using bottom-up heapify
+        let mut driver_heap = MinHeap::from_vec(initial_drivers);
 
         // Initialize projections
         let mut projections = Vec::with_capacity(n);
@@ -219,19 +218,19 @@ impl BenchmarkAlgorithm for QueueWaitEtaProjection {
             // Type cast
             let duration_sec = normalize_ride_duration_sec(raw_duration);
 
-            // Pop/mutate root of the Min-Heap in O(log D) time
+            // Pop the earliest available driver from the root of the Min-Heap in O(log D) time
             let mut earliest_driver = driver_heap
-                .peek_mut()
+                .pop()
                 .expect("driver_heap always has at least 1 driver");
 
-            // Create ride data
+            // Create ride data and update the driver's next available timestamp
             let assigned_driver_id = earliest_driver.driver_id;
             let start_sec = earliest_driver.free_at_sec;
             let completion_sec = start_sec + duration_sec;
             earliest_driver.free_at_sec = completion_sec;
 
-            // Remove the earliest driver
-            drop(earliest_driver); // Sifts updated root down in O(log D)
+            // Push the updated driver back into the Min-Heap in O(log D) time
+            driver_heap.push(earliest_driver);
 
             // Push ride data onto projections
             projections.push(RideEtaProjection {

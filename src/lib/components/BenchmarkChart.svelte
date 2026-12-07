@@ -26,7 +26,8 @@
 
   // Automatically enable reference curve overlays when the simulation completes
   $effect(() => {
-    if (status === "running") {
+    if (status === "running" || status === "idle") {
+      hoveredIndex = null;
       activeOverlays = {
         "O(n)": false,
         "O(n log n)": false,
