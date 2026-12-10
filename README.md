@@ -20,3 +20,8 @@ In order to run this project in development mode you will need:
 - Min Heap sift up: src-tauri/src/min_heap.rs, line 89
 - Min Heap sift down: src-tauri/src/min_heap.rs, line 109
 
+## Releases
+Binaries are also available if running the code in development mode is causing issues
+
+Select the main branch, click Releases on the right side, and grab your corresponding install
+
