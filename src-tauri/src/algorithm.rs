@@ -116,12 +116,7 @@ impl BenchmarkAlgorithm for QueueWaitEtaProjection {
         "O(W log D) ≈ O(n log n)"
     }
 
-    /// Brute Force implementation ($O(W \cdot D) \approx O(n^2)$):
-    ///
-    /// - **Data Structure:** `driver_free_at: Vec<i64>` of length $D = \max(1, \lfloor N / 2 \rfloor)$.
-    /// - **Greedy Algorithm:** For each waiting ride in FIFO order, linearly scans all $D$ drivers
-    ///   to find the driver with the minimum `free_at_sec` (tie-broken by lowest `driver_id`),
-    ///   assigns the ride, and adds the ride's duration to that driver's `free_at_sec`.
+    /// Brute Force implementation O(n^2):
     ///
     /// @input input: the unsorted list of ride duration in seconds
     fn run_brute_force(&self, input: &[i32]) -> Self::Output {
@@ -174,15 +169,7 @@ impl BenchmarkAlgorithm for QueueWaitEtaProjection {
         projections
     }
 
-    /// Optimized implementation ($O(W \log D) \approx O(n \log n)$):
-    ///
-    /// - **Data Structure:** A custom **Min-Heap Priority Queue** (`MinHeap<DriverHeapEntry>`)
-    ///   containing all $D = \max(1, \lfloor N / 5 \rfloor)$ on-duty drivers ordered by
-    ///   `(free_at_sec, driver_id)`.
-    /// - **Greedy Algorithm:** For each waiting ride in FIFO order, pops the root of the
-    ///   Min-Heap (`pop()`) to extract the earliest available driver in $O(\log D)$ time,
-    ///   advances their `free_at_sec` by the ride duration, and pushes the updated driver
-    ///   back onto the heap (`push()`) in $O(\log D)$ time.
+    /// Optimized implementation O(n log n):
     ///
     /// @input input: the unsorted list of ride duration in seconds
     fn run_optimized(&self, input: &[i32]) -> Self::Output {

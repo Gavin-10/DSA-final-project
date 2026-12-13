@@ -14,8 +14,8 @@ In order to run this project in development mode you will need:
 
 ## The Algorithms
 
-- Brute force algorithm: src-tauri/src/algorithm.rs, line 127
-- Optimized algorithm: src-tauri/src/algorithm.rs, line 188
+- Brute force algorithm: src-tauri/src/algorithm.rs, line 122
+- Optimized algorithm: src-tauri/src/algorithm.rs, line 175
 - Min Heap bottom up build: src-tauri/src/min_heap.rs, line 25
 - Min Heap sift up: src-tauri/src/min_heap.rs, line 89
 - Min Heap sift down: src-tauri/src/min_heap.rs, line 109
